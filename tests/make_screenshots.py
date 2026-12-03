@@ -37,8 +37,17 @@ def font(size: int = 15):
     return ImageFont.load_default()
 
 
+def wrap(line: str, limit: int = 105) -> list[str]:
+    """长行折行显示，避免引用与来源信息被截断。"""
+    if len(line) <= limit:
+        return [line]
+    return [line[i : i + limit] for i in range(0, len(line), limit)]
+
+
 def render(title: str, text: str, filename: str) -> Path:
-    lines = text.splitlines()
+    lines: list[str] = []
+    for raw in text.splitlines():
+        lines.extend(wrap(raw))
     h = PAD * 2 + LINE_H * (len(lines) + 1)
     img = Image.new("RGB", (W, h), BG)
     draw = ImageDraw.Draw(img)
@@ -48,7 +57,7 @@ def render(title: str, text: str, filename: str) -> Path:
     y = PAD + LINE_H + 6
     for line in lines:
         color = GREEN if line.strip().startswith(("ok", "已")) else FG
-        draw.text((PAD, y), line[:110], font=f, fill=color)
+        draw.text((PAD, y), line, font=f, fill=color)
         y += LINE_H
     out = SHOTS / filename
     img.save(out)
